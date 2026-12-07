@@ -10,6 +10,7 @@ import net.minecraft.client.ParticleStatus;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 import java.util.concurrent.ThreadLocalRandom;
@@ -43,10 +44,18 @@ public final class JetpackClientHandler {
                     mc.particleEngine.createParticle(ParticleTypes.SMOKE, v.x, v.y, v.z, random, -0.2D, random);
                 }
 
-                if (ModConfigs.ENABLE_JETPACK_SOUNDS.get() && !JetpackSound.playing(mc.player.getId())) {
+                if (ModConfigs.ENABLE_JETPACK_SOUNDS.get() && !JetpackSound.playing(mc.player.getUUID())) {
                     mc.getSoundManager().play(new JetpackSound(mc.player));
                 }
             }
+        }
+    }
+
+    @SubscribeEvent
+    public void onClientLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+        var player = event.getPlayer();
+        if (player != null) {
+            JetpackSound.stop(player.getUUID());
         }
     }
 }
